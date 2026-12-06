@@ -82,6 +82,18 @@ nav button.on{color:#d27c97}
 details summary{cursor:pointer;color:var(--sub);font-size:13px}
 .legend{display:flex;gap:12px;font-size:11.5px;color:var(--sub);margin-top:6px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;padding:10px 8px;text-align:left}
+.chara{position:relative}
+.stats.s4{grid-template-columns:repeat(4,1fr);gap:6px}.stats.s4 b{font-size:16px}.stats.s4 .stat{padding:10px 2px}.stats.s4 span{font-size:10.5px;display:block;margin-top:2px}
+.jump{animation:jump .55s ease-out 2}@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-14px) scale(1.04)}}
+.blush .cheek{fill:#f5a3b8}
+.sleepy{animation:sleepy 3.2s ease-in-out infinite}@keyframes sleepy{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(3px) rotate(1.5deg)}}
+.zz{animation:zz 2.4s ease-in-out infinite}@keyframes zz{0%,100%{opacity:.3}50%{opacity:1}}
+.heart{position:absolute;bottom:50px;font-size:17px;pointer-events:none;animation:floatUp 1.3s ease-out forwards;opacity:0}
+@keyframes floatUp{0%{opacity:0;transform:translateY(0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translateY(-46px) scale(1.1)}}
+.say{font-size:13px;margin-top:10px;line-height:1.6;background:var(--lav2);border-radius:14px;padding:9px 12px}
+.chip.sel{outline:2px solid var(--pink)}.chip.lock{opacity:.55}
+@media(max-width:360px){header h1{font-size:18px}}
 </style>
 </head>
 <body>
@@ -98,13 +110,33 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
   </div>
   <div class="card">
     <h2>📅 今日のまとめ <span class="muted" id="todayLabel" style="margin-left:auto"></span></h2>
-    <div class="stats">
+    <div class="stats s4">
       <div class="stat"><b id="sIn">0</b><span>食べた kcal</span></div>
       <div class="stat"><b id="sOut">0</b><span>運動 kcal</span></div>
-      <div class="stat"><b id="sLeft">0</b><span>あと kcal</span></div>
+      <div class="stat"><b id="sNet">0</b><span>正味 kcal</span></div>
+      <div class="stat"><b id="sSn">0回</b><span>間食</span></div>
     </div>
     <div class="bar" id="kbar"><i id="kbarI" style="width:0"></i></div>
     <div class="muted" style="margin-top:6px" id="kbarText"></div>
+    <div class="say" id="judge"></div>
+  </div>
+  <div class="card">
+    <h2>🔥 がんばり記録</h2>
+    <div class="stats" style="grid-template-columns:1fr 1fr">
+      <div class="stat"><b id="stk">0日</b><span>朝＋夜そろった連続日数</span></div>
+      <div class="stat"><b id="cfd">1日目</b><span>🍫 チョコ我慢</span></div>
+    </div>
+    <div class="say" id="recMsg"></div>
+  </div>
+  <div class="card">
+    <h2>📊 今週のレポート <span class="muted" style="margin-left:auto">直近7日</span></h2>
+    <div class="stats s4">
+      <div class="stat"><b id="wkW">—</b><span>平均体重 kg</span></div>
+      <div class="stat"><b id="wkD">—</b><span>先週との差</span></div>
+      <div class="stat"><b id="wkK">—</b><span>平均 kcal/日</span></div>
+      <div class="stat"><b id="wkS">0回</b><span>間食</span></div>
+    </div>
+    <div class="say" id="wkMsg"></div>
   </div>
   <div class="card">
     <h2>⚖️ 体重</h2>
@@ -114,6 +146,10 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
       <div class="stat"><b id="hGoal">—</b><span>目標まで</span></div>
     </div>
     <div class="muted" id="hDiff" style="margin-top:8px;text-align:center"></div>
+  </div>
+  <div class="card">
+    <h2>👗 おしゃれ <span class="muted" style="margin-left:auto" id="dressNext"></span></h2>
+    <div class="chips" id="dressChips" style="margin-top:0"></div>
   </div>
   <div class="card">
     <h2>⚙️ せってい</h2>
@@ -136,11 +172,13 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
   <div class="card"><div class="chara"></div></div>
   <div class="card">
     <h2>⚖️ 体重をきろく <span class="muted" style="margin-left:auto">朝と夜にはかろう♡</span></h2>
+    <div class="row" style="margin-bottom:8px">
+      <select id="wSlot" style="flex:1"><option value="m">☀️ 朝</option><option value="n">🌙 夜</option></select>
+      <input id="wDate" type="date" style="flex:1.7">
+    </div>
     <div class="row">
-      <select id="wSlot" style="flex:none;width:86px;padding:10px 6px"><option value="m">☀️ 朝</option><option value="n">🌙 夜</option></select>
-      <input id="wDate" type="date" style="flex:1.6">
-      <input id="wVal" type="number" inputmode="decimal" step="0.1" placeholder="kg" style="flex:.8">
-      <button onclick="addWeight()">きろく</button>
+      <input id="wVal" type="number" inputmode="decimal" step="0.1" placeholder="体重 kg" style="flex:1">
+      <button onclick="addWeight()" style="padding:10px 22px">きろく</button>
     </div>
   </div>
   <div class="card">
@@ -166,6 +204,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
       <input id="mKcal" type="number" inputmode="numeric" placeholder="kcal" style="flex:1">
       <button onclick="addMeal()">＋</button>
     </div>
+    <div class="chips" id="mFreq"></div>
     <div class="chips" id="mQuick"></div>
   </div>
   <div class="card">
@@ -188,6 +227,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
       <input id="sKcal" type="number" inputmode="numeric" placeholder="kcal" style="flex:1">
       <button onclick="addSnack()">＋</button>
     </div>
+    <div class="chips" id="sFreq"></div>
     <div class="chips" id="sQuick"></div>
   </div>
   <div class="card"><h2>🧁 今日の間食</h2><ul class="list" id="sList"></ul></div>
@@ -203,9 +243,9 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
       <input id="eMin" type="number" inputmode="numeric" placeholder="分" style="flex:.8">
     </div>
     <div class="row">
-      <input id="eKcal" type="number" inputmode="numeric" placeholder="kcal（自動計算）" style="flex:1.4">
-      <input id="eDate" type="date" style="flex:1.2">
-      <button onclick="addEx()">＋</button>
+      <input id="eDate" type="date" style="flex:2">
+      <input id="eKcal" type="number" inputmode="numeric" placeholder="kcal" style="flex:1">
+      <button onclick="addEx()" style="padding:10px 12px">＋</button>
     </div>
     <p class="muted" id="eHint">消費kcal ＝ METs × 体重 × 時間 で自動計算（手入力もOK）</p>
   </div>
@@ -226,7 +266,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
 <script>
 const KEY='kawaiiDiet.v1';
 const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
-const def={weights:{},meals:[],snacks:[],ex:[],set:{kcal:1600,goal:null,snackMax:1}};
+const def={weights:{},meals:[],snacks:[],ex:[],dress:'',best:0,start:null,set:{kcal:1600,goal:null,snackMax:1}};
 let D;try{D=Object.assign(structuredClone(def),JSON.parse(localStorage.getItem(KEY)||'{}'));D.set=Object.assign({},def.set,D.set)}catch(e){D=structuredClone(def)}
 function migrate(x){x.weights=x.weights||{};for(const k in x.weights){const v=x.weights[k];if(typeof v==='number')x.weights[k]={m:v};}return x}
 migrate(D);
@@ -239,31 +279,58 @@ function addDays(s,n){const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);d
 const md=s=>{const[,m,d]=s.split('-');return (+m)+'/'+(+d)};
 
 /* ---------- character ---------- */
+const DRESS=[['none','なし',0],['ribbon','リボン🎀',3],['flower','お花🌸',7],['hat','ぼうし🎩',14],['crown','王冠👑',30]];
+function accSVG(k){return {ribbon:'<g transform="translate(50 41)"><path d="M0 0L-12-7V7ZM0 0L12-7V7Z" fill="#e58aa5"/><circle r="3.2" fill="#cf6a89"/></g>',
+ flower:'<g transform="translate(70 48)">'+[0,72,144,216,288].map(a=>`<circle cx="${(5*Math.cos(a*Math.PI/180)).toFixed(1)}" cy="${(5*Math.sin(a*Math.PI/180)).toFixed(1)}" r="3.6" fill="#f8b4c8"/>`).join('')+'<circle r="2.6" fill="#f6d36b"/></g>',
+ hat:'<g transform="rotate(-10 50 40)"><rect x="39" y="20" width="22" height="19" rx="3" fill="#8b7bb0"/><rect x="39" y="33" width="22" height="5" fill="#e8a0b4"/><rect x="33" y="37" width="34" height="5" rx="2.5" fill="#76679b"/></g>',
+ crown:'<path d="M38 45L40 29L45 37L50 27L55 37L60 29L62 45Z" fill="#f4d27a" stroke="#d9a94c" stroke-width="1.6" stroke-linejoin="round"/><circle cx="50" cy="39" r="2" fill="#e58aa5"/>'}[k]||''}
 function charaSVG(mood){
-  // simple flat bunny blob. mood: happy | mad | veryMad
-  const happy=mood==='happy';
-  const eyes=happy
-    ?'<path d="M37 62 q4 -4 8 0 M55 62 q4 -4 8 0" stroke="#5a4450" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
-    :'<circle cx="41" cy="62" r="3" fill="#5a4450"/><circle cx="59" cy="62" r="3" fill="#5a4450"/><path d="M35 53 l9 4 M65 53 l-9 4" stroke="#5a4450" stroke-width="2.4" stroke-linecap="round"/>';
-  const mouth=happy?'<path d="M46 71 q4 4 8 0" stroke="#5a4450" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    :mood==='mad'?'<path d="M46 73 q4 -3 8 0" stroke="#5a4450" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
-    :'<ellipse cx="50" cy="73" rx="3.2" ry="2.6" fill="#5a4450"/>';
-  const ear=happy?0:-8;
-  return `<svg viewBox="0 0 100 100" class="${happy?'bounce':'mad'}" aria-label="うさぎ">
+  // simple flat bunny. mood: happy | mad | veryMad | sleepy
+  const happy=mood==='happy',sleepy=mood==='sleepy',S='stroke="#5a4450" fill="none" stroke-linecap="round"';
+  const eyes=happy?`<path d="M37 62q4-4 8 0M55 62q4-4 8 0" ${S} stroke-width="2.6"/>`
+    :sleepy?`<path d="M36 63h9M55 63h9" ${S} stroke-width="2.6"/>`
+    :`<circle cx="41" cy="62" r="3" fill="#5a4450"/><circle cx="59" cy="62" r="3" fill="#5a4450"/><path d="M35 53l9 4M65 53l-9 4" ${S} stroke-width="2.4"/>`;
+  const mouth=happy?`<path d="M46 71q4 4 8 0" ${S} stroke-width="2.2"/>`
+    :sleepy?'<ellipse cx="50" cy="72" rx="2.2" ry="2.6" fill="#e9a0b2"/>'
+    :mood==='mad'?`<path d="M46 73q4-3 8 0" ${S} stroke-width="2.2"/>`:'<ellipse cx="50" cy="73" rx="3.2" ry="2.6" fill="#5a4450"/>';
+  const ear=happy?0:sleepy?14:-8;
+  return `<svg viewBox="0 0 100 100" class="${happy?'bounce':sleepy?'sleepy':'mad'}" aria-label="うさぎ">
   <g fill="#fff" stroke="#f3c6d3" stroke-width="2">
     <rect x="28" y="6" width="15" height="38" rx="7.5" transform="rotate(${-8-ear} 35 40)"/>
     <rect x="57" y="6" width="15" height="38" rx="7.5" transform="rotate(${8+ear} 65 40)"/>
   </g>
   <ellipse cx="50" cy="66" rx="34" ry="28" fill="#fff" stroke="#f3c6d3" stroke-width="2"/>
+  ${accSVG(D.dress)}
   ${eyes}
   <ellipse class="cheek" cx="32" cy="70" rx="5" ry="3" fill="#f8c3d0"/><ellipse class="cheek" cx="68" cy="70" rx="5" ry="3" fill="#f8c3d0"/>
   ${mouth}
+  ${sleepy?'<g class="zz" fill="#a994d6" font-weight="700"><text x="76" y="34" font-size="13">z</text><text x="85" y="22" font-size="9">z</text></g>':''}
   <g id="angerMark" transform="translate(80 40)" stroke="#e07a8f" stroke-width="2.4" fill="none" stroke-linecap="round">
-    <path d="M-6 -2 Q-2 -2 -2 -6"/><path d="M6 -2 Q2 -2 2 -6"/><path d="M-6 2 Q-2 2 -2 6"/><path d="M6 2 Q2 2 2 6"/>
+    <path d="M-6 -2Q-2 -2 -2 -6"/><path d="M6 -2Q2 -2 2 -6"/><path d="M-6 2Q-2 2 -2 6"/><path d="M6 2Q2 2 2 6"/>
   </g>
   </svg>`;
 }
 const LINES={
+  streak:['{n}日れんぞく！朝も夜も測れてるの、えらすぎ〜♡','連続{n}日目！この習慣、ほんとにすてき✨','{n}日つづいてるよ！わたしもうれしい🐰','朝夜そろえて{n}日。もう立派なダイエット上級者♡','{n}日連続！今日もいっぱい褒めちゃう💕','途切れさせたくないね〜！{n}日目ファイト🔥','{n}日がんばってる自分、ちゃんと見てあげてね🌷','コツコツが一番の近道だよ。連続{n}日♡','今日も朝夜そろえよ〜！{n}日分の記録だよ📈','{n}日連続…体重計さんも感動してるよ🥹','ひと休みしても大丈夫。でも{n}日はキープしたいな♡','記録が{n}日分もたまったよ、宝物だね✨'],
+  stk0:['今日から新しい連続記録、はじめよ？♡','朝と夜、2回測ると連続記録がスタートするよ🔥','また1日目からいっしょにがんばろ🐰','最初の1日がいちばん大事！今日はじめよ✨','途切れても大丈夫、また積み上げればいいの🌷','朝夜そろえて、連続記録をつくろうね♡'],
+  ms3:['3日れんぞく達成〜！🎉 3日坊主を卒業だね♡','やったね3日！ここからが習慣になるよ✨','3日もつづけたの、ほんとにえらい💕'],
+  ms7:['1週間れんぞく！！🎉 すごすぎる〜♡','7日達成〜！お花をプレゼントしたいくらい🌸','1週間つづけられるお姉さん、かっこいい✨'],
+  ms14:['2週間れんぞく！！もう習慣だね🎉','14日達成！体がちゃんと覚えてきたよ💕','2週間もがんばったあなたに、はなまる💮'],
+  ms30:['30日れんぞく！！！伝説だよ👑🎉','1か月つづいたの!? 世界一えらい〜✨','30日達成おめでとう！ほんとにほんとにすごい💕'],
+  wkDown:['今週は先週より平均{d}kgダウン！すごいっ🎉','先週より{d}kg減ってるよ〜！この調子♡','平均体重がちゃんと下がってきたね📉✨','コツコツの成果が出てるよ、えらい〜💕','いい1週間だったね！来週もこのペースで🌷','からだが応えてくれてるよ、うれしいね♡'],
+  wkUp:['先週より{d}kg増えたけど、気にしすぎないでね♡','ちょっとお疲れの1週間だったのかも…今週は整えよ🌷','平均が少し上がったね。むくみや生理前もあるよ〜','来週は水分と睡眠をたっぷりとろうね💤','1週間でも大きく見ないで、長い目で見ようね♡','大丈夫、いっしょに立て直そ🐰'],
+  wkFlat:['先週とほぼ同じ！キープできててえらい♡','体重は安定してるよ。次は少しだけ減らしてみよっか✨','変化なしも立派な結果だよ🌷','停滞期かな？焦らず続けようね💕','ゆるやかでもだいじょうぶ♡','安定感ばつぐんの1週間でした🐰'],
+  wkNone:['先週のぶんがまだ足りないよ〜、体重を記録してね♡','もう少し記録がたまると、くらべられるよ📈','朝夜の体重を、まず1週間つづけてみよ？🐰'],
+  choFree:['チョコ我慢{n}日目！えらすぎる…🍫✨','{n}日もチョコ我慢してるの、すごい〜♡','チョコ断ち{n}日目、うさぎ泣きそう🥹','{n}日目！チョコの誘惑に勝ってるね💪','我慢{n}日目、ごほうびは日曜日にしよ？♡','{n}日もよく耐えたね、はなまる💮','チョコ見ても心は動かない…{n}日目！✨','{n}日つづいてるよ、あなたの意志つよい！','お店でチョコ見ても、ぐっとこらえてね〜{n}日目','チョコ我慢{n}日目、お肌にもいいことあるかも🌷','{n}日目！この調子でいこ〜♡','いい子いい子、{n}日目もがんばろうね🐰'],
+  choZero:['今日はチョコ食べちゃったね…明日また1日目からだよ💢','チョコ記録リセット！でも落ちこまないでね♡','もー！…でも正直に記録したの、えらいよ🥺','食べたものは仕方ない！明日から仕切りなおし✨','リセットしても、またゼロから積み上げよ？🐰','1日目からやりなおし！いっしょにがんばろ♡'],
+  unlock:['わぁ！{item}がアンロックされたよ〜🎉','{item}をゲット！おしゃれしてみてね♡','連続記録のごほうび、{item}だよ✨','{item}がひらいたよ！ホームで着がえられるよ💕','すごいすごい！{item}、にあうかな〜？🐰','がんばったあなたに、{item}をプレゼント🎁','新しいおしゃれ、{item}がふえたよ♡','{item}アンロック！うさぎもうれしい〜✨','おめでとう！{item}で気分もあがるね🌷','ごほうび解禁！{item}、つけてみて💕'],
+  dressOn:['わぁ、にあってる？♡','おしゃれしたよ〜！えへへ✨','かわいくなっちゃった🐰','気分あがるね〜💕','どう？どう？♡','今日のコーデ、きまった！'],
+  jNone:['まだ記録がないよ。食べたら教えてね♡','今日はこれからだね、記録まってるよ🐰','ごはん、食べたら書いてね✨','まっさらな1日、いい日にしよ🌷'],
+  jLow:['食べなさすぎもよくないよ〜、ちゃんと食べてね💢','少なめすぎかも。たんぱく質をとろう🍗','ごはん抜きはリバウンドのもとだよ〜','夜ごはん、しっかり食べようね♡'],
+  jOk:['いいペース！この調子でいこう♡','順調だよ〜、えらい✨','バランスいいね、そのままでOK🌷','今日はゆとりあり！無理せずね🐰','食べ方じょうず、すてき💕'],
+  jNear:['もうすぐ目標だよ〜、あとは軽めにね♡','ぎりぎりセーフ！ここからは我慢だよ🐰','目標ちかい！間食はおやすみしよ💢','あと少し、夜はスープにしよっか✨'],
+  jOver:['目標オーバー！今日はもうストップだよ💢','食べすぎ〜！少し歩いてきて？🚶‍♀️','め〜っ！明日の朝ごはんは軽めにね💢','カロリー多め…でも明日取り戻せるよ♡','オーバーしちゃったね。早めに寝て整えよ🌙'],
+  tapSleepy:['むにゃ…なぁに？💤','ねむいよ〜…すや…','ふぁ〜…まだ起きてたの？','おやすみ前にお水だけ飲んで…むにゃ','zzz…はっ！起きてるよ！'],
   happy:['今日もえらいね〜♡ その調子！','おやつガマンできてるの、すてき✨','きれいなお姉さんへ一歩ずつ💕','お水もこまめに飲もうね🎀','焦らなくて大丈夫。続けてるのがえらいの♡','今日のあなた、なんだか輝いてる✨','がんばりすぎない、でもサボらない。それが一番♡','姿勢よくするだけでもスッキリ見えるよ〜🌷','あなたのペースでいいんだよ♡'],
   choco:['もー！またチョコ食べたでしょー？💢','チョコの匂いがするよ…？🍫💢','めっ！チョコは1かけまでって言ったでしょ〜','チョコに負けちゃったの？もー！💢','口のはしにチョコついてるよ…？👀💢','ちょっと！それ、チョコだよね!?🍫💢','チョコは逃げないから、明日にしよって言ったのに〜💢','カカオはからだにいい…って言い訳はききません！💢','また板チョコ開けたの〜？めっ！','チョコとわたし、どっちが大事なの〜!?💢','冷蔵庫のチョコ、こっそり減ってるの知ってるんだからね👀','チョコ禁止令、発令しまーす！🚨🍫','その一粒が…ふとももに…💢','甘い誘惑に負けちゃダメって約束したでしょ〜💢','ふーん、チョコ食べたんだ。ふーん。💢','もうっ！チョコばっかり見てないで、わたしを見て〜💢','チョコはごほうびの日だけ！今日はちがうよ〜🍫💢','高級チョコでもカロリーは一緒なんだからね〜💢','次チョコ食べたら、うさぎ泣いちゃうよ…🥺💢','めっ！チョコの箱、しまっておきなさ〜い📦💢','チョコ食べたぶん、あとで歩こうね？約束💢','とろける甘さに、とろけてる場合じゃないよ〜💢'],
   sweets:['めっ！食べすぎちゃダメだよ〜','あまいものは心の栄養…でも食べすぎはダメ！💢','も〜！見てたんだからね？👀','おやつはほどほどに、だよ〜💢','それ、本当にお腹すいてた？💢','ちょっとだけ…がいちばん危ないの〜💢','口さみしいときはお茶にしよ？🍵💢','おやつの袋、ちゃんと閉じた〜？💢','食べたらおしまい！おかわりは無しね💢','今日はもうお口チャックだよ🤐💢','甘いもの見つけるの、上手すぎない…？💢','もぐもぐしてるの、聞こえてるよ〜👂💢','こら〜！おやつタイムは1日1回まで！','その一口、あとで後悔しない？💢','うさぎはにんじんでガマンしてるのに〜🥕💢'],
@@ -290,11 +357,18 @@ const isChoco=n=>/チョコ|ちょこ|choco|ショコラ|ガトー|ブラウニ�
 function todaySnacks(){return D.snacks.filter(s=>s.date===today())}
 let cur={line:'',mood:'happy'};
 function say(line,mood,animate){cur={line,mood};
+  const mad=mood==='mad'||mood==='veryMad';
   document.querySelectorAll('.chara').forEach(el=>{
-    el.innerHTML=charaSVG(mood)+`<div class="bubble ${mood!=='happy'?'angry':''}">${esc(line)}</div>`;
-    if(animate){el.querySelector('.bubble').classList.add('pop');if(mood!=='happy')el.querySelector('svg').classList.add('shake')}
+    el.innerHTML=charaSVG(mood)+`<div class="bubble ${mad?'angry':''}">${esc(line)}</div>`;
+    if(!animate)return;
+    el.querySelector('.bubble').classList.add('pop');
+    const sv=el.querySelector('svg');
+    if(mad)sv.classList.add('shake');
+    else if(mood==='happy'){sv.setAttribute('class','jump blush');setTimeout(()=>sv.setAttribute('class','bounce'),1300);hearts(el)}
   })}
-document.addEventListener('click',e=>{if(e.target.closest('.chara svg'))say(pick('tap'),'happy',true)});
+function hearts(el){for(let i=0;i<5;i++){const h=document.createElement('span');h.className='heart';h.textContent=['♡','💗','✨','💕','♡'][i];h.style.left=(16+i*13)+'px';h.style.animationDelay=(i*.12)+'s';el.appendChild(h);setTimeout(()=>h.remove(),1800)}}
+const isNight=()=>{const h=new Date().getHours();return h>=22||h<5};
+document.addEventListener('click',e=>{if(e.target.closest('.chara svg')){if(isNight()&&Math.random()<.6)say(pick('tapSleepy'),'sleepy',false);else say(pick('tap'),'happy',true)}});
 function weightMissing(){const h=new Date().getHours(),t=today();
   if(h>=18&&wOf(t,'n')==null)return 'wn';
   if(h>=5&&wOf(t,'m')==null)return 'wm';
@@ -311,7 +385,7 @@ function scoldLine(lastName){
   const wmiss=weightMissing();if(wmiss)return{line:pick(wmiss),mood:'mad'};
   if(n>max)return{line:pick(n>max+1?'manyB':'manyA').replace(/\{n\}/g,n),mood:'veryMad'};
   if(n===1)return{line:pick('one'),mood:'mad'};
-  return{line:pick(Math.random()<.6?greetKey():'happy'),mood:'happy'}}
+  const g=Math.random()<.6?greetKey():'happy';return{line:pick(g),mood:isNight()?'sleepy':'happy'}}
 function renderCharas(animate,lastName){const s=scoldLine(lastName);say(s.line,s.mood,animate)}
 
 /* ---------- tabs ---------- */
@@ -330,9 +404,13 @@ function morningSeries(){return Object.keys(D.weights).sort().filter(d=>wOf(d,'m
 function addWeight(){
   const v=parseFloat($('wVal').value),d=$('wDate').value||today(),slot=$('wSlot').value;
   if(!(v>20&&v<300)){toast('体重を入れてね');return}
+  const before=D.best||0;
   D.weights[d]=D.weights[d]||{};D.weights[d][slot]=Math.round(v*10)/10;save();$('wVal').value='';
   const prev=Object.keys(D.weights).sort().filter(k=>k<d&&wOf(k,slot)!=null).pop();
   const pv=prev?wOf(prev,slot):null;toast((slot==='m'?'朝':'夜')+'の体重きろくしたよ♡');render();
+  const n=streak(),nu=DRESS.find(x=>x[2]>before&&x[2]<=(D.best||0));
+  if(nu){say(pick('unlock').replace('{item}',nu[1]),'happy',true);toast('🎉 '+nu[1]+' アンロック！');return}
+  if(d===today()&&both(d)&&[3,7,14,30].includes(n)){say(pick('ms'+n),'happy',true);return}
   if(pv!=null&&v<pv)say(pick('wDown').replace('{d}',(pv-v).toFixed(1)),'happy',true);
   else if(pv!=null&&v>pv)say(pick('wUp'),'happy',true);
   else say(pick('wLog'),'happy',true);
@@ -381,8 +459,11 @@ function renderWeight(){
 /* ---------- meals ---------- */
 const MEAL_Q=[['セブンごはん180g',281],['ゆで卵',65],['納豆',90],['8枚切トースト',80],['サラダ',189],['ハム2枚',40],['おにぎり',180],['鶏むね100g',110],['味噌汁',40],['ヨーグルト',60]];
 const SNACK_Q=[['チョコ1かけ',30],['板チョコ1枚',280],['チョコ菓子',150],['クッキー',100],['アイス',200],['ケーキ',350],['ポテチ1袋',330],['和菓子',180],['カフェラテ',130]];
-function quick(id,list,fn){$(id).innerHTML=list.map((q,i)=>`<button class="chip" data-i="${i}">${q[0]} <span class="muted">${q[1]}</span></button>`).join('');
+function quick(id,list,fn,pre=''){$(id).style.display=list.length?'':'none';$(id).innerHTML=list.length?pre+list.map((q,i)=>`<button class="chip" data-i="${i}">${esc(q[0])} <span class="muted">${q[1]}</span></button>`).join(''):'';
   $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>fn(list[b.dataset.i]))}
+function freq(arr,n=8){const m={};arr.forEach(x=>{const o=m[x.name]||(m[x.name]={name:x.name,c:0,k:0,d:''});o.c++;if(x.date>=o.d){o.d=x.date;o.k=x.kcal}});
+  return Object.values(m).sort((a,b)=>b.c-a.c||(b.d>a.d?1:-1)).slice(0,n).map(o=>[o.name,o.k])}
+const PRE='<span class="muted" style="align-self:center">🔁 よく食べる</span>';
 quick('mQuick',MEAL_Q,q=>{pushMeal(q[0],q[1])});
 quick('sQuick',SNACK_Q,q=>{pushSnack(q[0],q[1])});
 function pushMeal(name,kcal){D.meals.push({id:uid(),date:$('mDate').value||today(),type:$('mType').value,name,kcal:+kcal});save();toast(`${name} ${kcal}kcal きろく♡`);render();
@@ -394,6 +475,7 @@ function addMeal(){const n=$('mName').value.trim(),k=parseInt($('mKcal').value);
   pushMeal(n,k);$('mName').value='';$('mKcal').value=''}
 function delItem(arr,id){if(!confirm('消してもいい？'))return;D[arr]=D[arr].filter(x=>x.id!==id);save();render()}
 function renderMeals(){
+  quick('mFreq',freq(D.meals),q=>pushMeal(q[0],q[1]),PRE);
   const d=$('mDate').value||today();
   const items=D.meals.filter(m=>m.date===d),sn=D.snacks.filter(s=>s.date===d);
   const order=['朝ごはん','昼ごはん','夜ごはん','夜食'];
@@ -428,16 +510,19 @@ function barChart(){
 
 /* ---------- snacks ---------- */
 function pushSnack(name,kcal){
+  const cf=isChoco(name)?chocoFree():0;
   D.snacks.push({id:uid(),date:today(),name,kcal:+kcal});save();
   // jump to snack tab so she sees the scolding
   document.querySelector('nav button[data-t="snack"]').click();
   renderCharas(true,name);
   if(navigator.vibrate)navigator.vibrate([60,40,60]);
+  if(cf>=3)toast(`チョコ我慢 ${cf}日でストップ…🥺`);
 }
 function addSnack(){const n=$('sName').value.trim(),k=parseInt($('sKcal').value);
   if(!n||!(k>=0)){toast('なまえとkcalを入れてね');return}
   $('sName').value='';$('sKcal').value='';pushSnack(n,k)}
 function renderSnacks(){
+  quick('sFreq',freq(D.snacks),q=>pushSnack(q[0],q[1]),PRE);
   const s=todaySnacks(),max=D.set.snackMax||1;
   $('snackCount').textContent=`今日 ${s.length}回`+(s.length>max?' 💢':'');
   const tot=s.reduce((a,b)=>a+b.kcal,0);
@@ -463,15 +548,48 @@ function renderEx(){
 }
 
 /* ---------- home ---------- */
+const fmt=n=>Math.round(n).toLocaleString('ja-JP');
+const sc={};function stable(slot,key,pool,r){if(!sc[slot]||sc[slot].k!==key)sc[slot]={k:key,l:pick(pool).replace(/\{(\w+)\}/g,(_,c)=>r&&r[c]!=null?r[c]:'')};return sc[slot].l}
+const both=d=>wOf(d,'m')!=null&&wOf(d,'n')!=null;
+function streak(){let d=today();if(!both(d))d=addDays(d,-1);let n=0;while(both(d)){n++;d=addDays(d,-1)}return n}
+function bestStreak(){let b=0,c=0,p=null;Object.keys(D.weights).filter(both).sort().forEach(k=>{c=(p&&addDays(p,1)===k)?c+1:1;p=k;b=Math.max(b,c)});return b}
+function chocoFree(){const t=today(),ds=[...D.snacks,...D.meals].filter(x=>isChoco(x.name)).map(x=>x.date).sort(),last=ds[ds.length-1];
+  const df=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+  return last?Math.max(0,df(t,last)):df(t,D.start||t)+1}
+function renderRecord(){const t=today(),n=streak(),cf=chocoFree();
+  const b=Math.max(D.best||0,bestStreak(),n);if(b!==D.best){D.best=b;save()}
+  $('stk').textContent=n+'日';$('cfd').textContent=cf===0?'リセット':cf+'日目';
+  const l1=n===0?stable('s0',t,'stk0'):[3,7,14,30].includes(n)?stable('sm',t+n,'ms'+n):stable('s',t+n,'streak',{n});
+  const l2=cf===0?stable('c0',t,'choZero'):stable('c',t+cf,'choFree',{n:cf});
+  $('recMsg').innerHTML=`🔥 ${esc(l1)}<br>🍫 ${esc(l2)}`}
+function renderWeekly(){const t=today(),rg=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(addDays(t,-i));return r};
+  const avg=days=>{const v=[];days.forEach(d=>['m','n'].forEach(k=>{const x=wOf(d,k);if(x!=null)v.push(x)}));return v.length?v.reduce((a,b)=>a+b)/v.length:null};
+  const cur=rg(0,6),w=avg(cur),pw=avg(rg(7,13)),kc=cur.map(d=>dayIn(d)+daySnack(d)).filter(x=>x>0);
+  const sn=D.snacks.filter(x=>cur.includes(x.date)).length,df=(w!=null&&pw!=null)?w-pw:null;
+  $('wkW').textContent=w!=null?w.toFixed(1):'—';$('wkD').textContent=df!=null?(df>0?'+':'')+df.toFixed(1):'—';
+  $('wkD').style.color=df==null?'':df<=0?'#7bbfa8':'var(--danger)';
+  $('wkK').textContent=kc.length?fmt(kc.reduce((a,b)=>a+b)/kc.length):'—';$('wkS').textContent=sn+'回';
+  const key=df==null?'wkNone':df<-.15?'wkDown':df>.15?'wkUp':'wkFlat';
+  $('wkMsg').textContent='🐰 '+stable('wk',t+key+sn,key,{d:df==null?'':Math.abs(df).toFixed(1)})}
+function renderDress(){const b=D.best||0,cur=D.dress||'none';
+  $('dressChips').innerHTML=DRESS.map(x=>{const ok=b>=x[2];return `<button class="chip${cur===x[0]?' sel':''}${ok?'':' lock'}" data-k="${x[0]}">${ok?'':'🔒 '}${x[1]}${ok?'':` <span class="muted">${x[2]}日</span>`}</button>`}).join('');
+  const nx=DRESS.find(x=>x[2]>b);$('dressNext').textContent=nx?`${nx[1]}まであと${nx[2]-b}日`:'ぜんぶそろったよ✨';
+  $('dressChips').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const x=DRESS.find(y=>y[0]===c.dataset.k);
+    if(b<x[2]){toast(`${x[1]}は連続${x[2]}日でひらくよ（いま最高${b}日）`);return}
+    D.dress=x[0]==='none'?'':x[0];save();say(pick('dressOn'),'happy',true);renderDress()})}
 function renderHome(){
   const t=today(),inK=dayIn(t)+daySnack(t),out=dayOut(t),goal=D.set.kcal||1600;
   const left=goal+out-inK;
   $('todayLabel').textContent=md(t);
-  $('sIn').textContent=inK;$('sOut').textContent=out;$('sLeft').textContent=left;
-  $('sLeft').style.color=left<0?'var(--danger)':'';
+  const sn=todaySnacks().length,net=inK-out;
+  $('sIn').textContent=fmt(inK);$('sOut').textContent=fmt(out);$('sNet').textContent=(net>0?'+':'')+fmt(net);$('sSn').textContent=sn+'回';
+  $('sNet').style.color=left<0?'var(--danger)':'';$('sSn').style.color=sn>(D.set.snackMax||1)?'var(--danger)':'';
+  const rr=inK/(goal+out),st=inK===0?'jNone':rr>1?'jOver':rr>=.85?'jNear':(rr<.45&&new Date().getHours()>=18)?'jLow':'jOk';
+  $('judge').textContent='🐰 '+stable('j',t+st,st);
   const pct=Math.min(100,inK/(goal+out)*100);
   $('kbarI').style.width=pct+'%';$('kbar').classList.toggle('over',left<0);
   $('kbarText').textContent=left<0?`目標より ${-left}kcal オーバー…明日また整えよ♡`:`目標 ${goal}kcal ＋ 運動 ${out}kcal まで あと ${left}kcal`;
+  renderRecord();renderWeekly();renderDress();
   const wm=wOf(t,'m'),wn=wOf(t,'n');
   $('hWm').textContent=wm??'—';$('hWn').textContent=wn??'—';
   const ms=morningSeries();
@@ -488,7 +606,7 @@ function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReade
 
 /* ---------- init ---------- */
 function render(){renderHome();renderWeight();renderMeals();renderSnacks();renderEx()}
-function init(){save();
+function init(){if(!D.start){const ds=[...Object.keys(D.weights),...D.meals,...D.snacks,...D.ex].map(x=>typeof x==='string'?x:x.date).filter(Boolean).sort();D.start=ds[0]||today()}save();
   ['wDate','mDate','eDate'].forEach(id=>$(id).value=today());
   $('mDate').onchange=renderMeals;$('eDate').onchange=renderEx;
   $('setKcal').value=D.set.kcal;$('setGoal').value=D.set.goal||'';$('setSnack').value=D.set.snackMax;
